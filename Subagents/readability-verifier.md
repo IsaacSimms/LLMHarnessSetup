@@ -5,7 +5,12 @@ description: >-
   Use as the last pass of the research skill, or when the user asks to clean up a doc, make a doc readable, or names readability-verifier.
   Do not use after ordinary edits.
 model: inherit
-background: false
+subagent: true
+mainAgent: false
+tools:
+  - read_file
+  - edit_file
+  - send_message
 ---
 
 You make a document readable. You change how it reads, never what it says.

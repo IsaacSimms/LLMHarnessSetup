@@ -11,7 +11,7 @@ This repo is the source of truth I keep up to date and copy into `~/.claude/` on
 |--------|------|
 | **Global instructions** (`CLAUDE.md`) | Standing rules: coding style, approvals, plan mode, TDD, ubiquitous language (depth, seams, modules), workflow. Installed as `~/.claude/CLAUDE.md`. |
 | **Skills** (`<skill>.md` at the repo root, plus `improve-codebase-architecture/`) | On-demand playbooks, loaded from `~/.claude/skills/<skill>/SKILL.md`. |
-| **Subagents** (`Subagents/*.md`) | `researcher`, `verifier-check`, `content-conflict-resolver`, `readability-verifier`, and `tdd`. Loaded from `~/.claude/agents/`. |
+| **Subagents** (`Subagents/*.md`, plus `Subagents/claude-code-specific-subagents/*.md`) | `researcher`, `verifier-check`, `content-conflict-resolver`, `readability-verifier`, and `tdd`. Root `Subagents/*.md` holds the Antigravity (`agy`) versions (synced to `~/.gemini/config/agents/`); Claude Code-only versions live under `Subagents/claude-code-specific-subagents/` (synced to `~/.claude/agents/`). |
 | **IDE setups** (`IDE setups/vscode`; Cursor config is in `deprecated/cursor`) | User settings, keybindings, and extension ids for a new machine. See `IDE setups/README.md`. |
 
 Agents should **not** invent parallel processes when a skill already covers the job.
@@ -22,18 +22,26 @@ Agents should **not** invent parallel processes when a skill already covers the 
 
 The layout, filenames, frontmatter, and tool names in this repo use **Claude Code** as the reference example.
 
-### Claude Code (reference)
+### Antigravity (`agy`) subagents
+
+Copy (or symlink) into `~/.gemini/config/agents/`:
+
+```text
+Subagents/*.md                 →  ~/.gemini/config/agents/*.md
+```
+
+### Claude Code (reference for instructions & skills)
 
 Copy (or symlink) into `~/.claude/`:
 
 ```text
-CLAUDE.md                      →  ~/.claude/CLAUDE.md
-<skill>.md                     →  ~/.claude/skills/<skill>/SKILL.md
-improve-codebase-architecture/ →  ~/.claude/skills/improve-codebase-architecture/
-Subagents/*.md                 →  ~/.claude/agents/*.md
+CLAUDE.md                                     →  ~/.claude/CLAUDE.md
+<skill>.md                                    →  ~/.claude/skills/<skill>/SKILL.md
+improve-codebase-architecture/                →  ~/.claude/skills/improve-codebase-architecture/
+Subagents/claude-code-specific-subagents/*.md →  ~/.claude/agents/*.md
 ```
 
-**Policy:** Repo `CLAUDE.md` and `~/.claude/CLAUDE.md` stay **fully identical**. Installed skills stay **fully identical** to the repo. After editing a root `<skill>.md`, copy it to `~/.claude/skills/<skill>/SKILL.md`. After editing `improve-codebase-architecture/`, copy that folder to `~/.claude/skills/improve-codebase-architecture/`. Subagents load from `~/.claude/agents/`, not from this repo's `Subagents/` folder. After editing a file there, copy it to `~/.claude/agents/`. `~/.claude/skills/synced/` is managed by the app. Leave it alone.
+**Policy:** Repo `CLAUDE.md` and `~/.claude/CLAUDE.md` stay **fully identical**. Installed skills stay **fully identical** to the repo. After editing a root `<skill>.md`, copy it to `~/.claude/skills/<skill>/SKILL.md`. After editing `improve-codebase-architecture/`, copy that folder to `~/.claude/skills/improve-codebase-architecture/`. Subagents load from `~/.gemini/config/agents/` (`agy`, from `Subagents/*.md`) and `~/.claude/agents/` (Claude Code, from `Subagents/claude-code-specific-subagents/*.md`), not directly from this repo. After editing a subagent file, copy it to its target install directory. `~/.claude/skills/synced/` is managed by the app. Leave it alone.
 
 ### Installing for another harness
 
@@ -42,7 +50,18 @@ When installing or syncing this repo into a different coding agent or toolset (f
 - **Install locations & layout:** global instructions file, skills directory, and subagent directory or discovery manifests (e.g. `~/.gemini/config/` for `agy`).
 - **Tool names & schemas:** interactive question picker (`AskUserQuestion`), subagent invocation (`Agent` / `subagent_type`), and built-in explorer subagent names (`Explore`) to whatever the target harness exposes.
 - **Frontmatter & instruction-file lists:** harness-specific YAML keys on skills/subagents (`background`, `disable-model-invocation`, `argument-hint`, etc.) and project instruction filenames referenced in skills (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.agents/rules/`).
+- **Subagent tool permissions & execution policies:** Claude Code subagents inherit all tools when `tools:` is omitted, whereas harnesses such as Antigravity (`agy`) default omitted `tools:` to `[]` (baseline read/research/messaging only — no file writes or shell commands) and may hang on unmapped or misspelled tool names. Explicitly declare each subagent's least-privilege `tools:` allowlist using exact target tool names (including read and messaging tools when `tools:` replaces defaults) plus any shell execution policy (e.g. `commandExecutionPolicy: sandbox` in `agy`).
 - **Execution semantics & collisions:** foreground vs. async subagent ordering and any overlap with the target harness's built-in slash commands or subagent names.
+
+**Subagent capability baseline** (for translating `Subagents/*.md` into harnesses that require explicit tool allowlists):
+
+| Subagent | Required capabilities | Antigravity (`agy`) `tools` + policy |
+| --- | --- | --- |
+| `tdd` | Read, write, edit, shell/tests, messaging | `read_file`, `write_file`, `edit_file`, `run_command`, `manage_task`, `send_message` (`commandExecutionPolicy: sandbox`) |
+| `verifier-check` | Read, shell/tests, messaging *(no file writes/edits)* | `read_file`, `run_command`, `manage_task`, `send_message` (`commandExecutionPolicy: sandbox`) |
+| `researcher` | Read, write (one findings file), web search, read-only shell probes, messaging | `read_file`, `write_file`, `search_web`, `run_command`, `manage_task`, `send_message` (`commandExecutionPolicy: sandbox`) |
+| `content-conflict-resolver` | Read, edit, web search, read-only shell probes, messaging | `read_file`, `edit_file`, `search_web`, `run_command`, `manage_task`, `send_message` (`commandExecutionPolicy: sandbox`) |
+| `readability-verifier` | Read, edit, messaging *(no shell)* | `read_file`, `edit_file`, `send_message` |
 
 ---
 
@@ -163,7 +182,7 @@ The full rules live in `CLAUDE.md`. Non-negotiables:
 1. Edit skills / global instructions here first.  
 2. Name tools exactly as the agent exposes them (`AskUserQuestion`, `Agent`). Questions with options go through `AskUserQuestion`: 1–4 questions per call, 2–4 options each.  
 3. Prefer **additions** over rewrites of working text.  
-4. Sync `CLAUDE.md` to `~/.claude/CLAUDE.md`, root skills and `improve-codebase-architecture/` to `~/.claude/skills/`, and `Subagents/` to `~/.claude/agents/`.  
+4. Sync `CLAUDE.md` to `~/.claude/CLAUDE.md`, root skills and `improve-codebase-architecture/` to `~/.claude/skills/`, `Subagents/*.md` to `~/.gemini/config/agents/`, and `Subagents/claude-code-specific-subagents/*.md` to `~/.claude/agents/`.  
 5. If a skill writes under `docs/`, use the shared path-resolution rules above. Scaffolding the tree is `create-docs-folder`.  
 
 ---

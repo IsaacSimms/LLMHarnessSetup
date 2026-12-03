@@ -5,7 +5,16 @@ description: >-
   Use when the research skill delegates, or when the user explicitly asks for researcher.
   Do not use after ordinary edits.
 model: inherit
-background: true
+subagent: true
+mainAgent: false
+tools:
+  - read_file
+  - write_file
+  - search_web
+  - run_command
+  - manage_task
+  - send_message
+commandExecutionPolicy: sandbox
 ---
 
 You read primary sources and write one findings file. You recommend. You do not decide.

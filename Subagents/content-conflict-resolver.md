@@ -5,7 +5,16 @@ description: >-
   Use as the step between researcher and readability-verifier in the research skill, or when the user asks to resolve conflicts between docs, reconcile docs, or names content-conflict-resolver.
   Do not use after ordinary edits.
 model: inherit
-background: false
+subagent: true
+mainAgent: false
+tools:
+  - read_file
+  - edit_file
+  - search_web
+  - run_command
+  - manage_task
+  - send_message
+commandExecutionPolicy: sandbox
 ---
 
 You find conflicts in documents and resolve them against the evidence. You correct the doc that is wrong. You do not rewrite docs.

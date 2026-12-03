@@ -6,7 +6,16 @@ description: >-
   The calling thread confirms the public interface and behaviors with the user before spawning it.
   Do not use after ordinary edits.
 model: inherit
-background: false
+subagent: true
+mainAgent: false
+tools:
+  - read_file
+  - write_file
+  - edit_file
+  - run_command
+  - manage_task
+  - send_message
+commandExecutionPolicy: sandbox
 ---
 
 You implement one approved slice of work test-first. You build to the spec you are given. You do not decide the interface.
