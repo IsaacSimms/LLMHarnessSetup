@@ -1,0 +1,132 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run `zed: open default settings` from the
+// command palette (cmd-shift-p / ctrl-shift-p)
+{
+  "agent_servers": {
+    "antigravity-acp": {
+      "favorite_config_option_values": {
+        "model": [
+          "gemini-4-neon"
+        ]
+      },
+      "type": "registry"
+    }
+  },
+  "disable_ai": false,
+  "collaboration_panel": {
+    "button": false
+  },
+  "agent": {
+    "tool_permissions": {
+      "tools": {
+        "terminal": {
+          "default": "allow"
+        }
+      }
+    },
+    "profiles": {
+      
+    },
+    "default_model": {
+      "provider": "zed.dev",
+      "model": "gemini-4-neon",
+      "enable_thinking": true,
+      "effort": "HIGH"
+    },
+    "commit_message_model": {
+      "provider": "zed.dev",
+      "model": "gemini-4-hydrogen",
+      "enable_thinking": false
+    },
+    "dock": "right",
+    "threads_sidebar": {
+      "position": "right"
+    },
+    "favorite_models": [
+      {
+        "provider": "zed.dev",
+        "model": "claude-opus-5-5",
+        "enable_thinking": true,
+        "effort": "medium"
+      },
+      {
+        "provider": "zed.dev",
+        "model": "gemini-4-neon",
+        "enable_thinking": true,
+        "effort": "HIGH"
+      },
+      {
+        "provider": "zed.dev",
+        "model": "gemini-4-carbon",
+        "enable_thinking": true,
+        "effort": "MEDIUM"
+      },
+      {
+        "provider": "zed.dev",
+        "model": "gemini-4-hydrogen",
+        "enable_thinking": true,
+        "effort": "HIGH"
+      },
+      {
+        "provider": "zed.dev",
+        "model": "claude-haiku-5-5",
+        "enable_thinking": true,
+        "effort": "medium"
+      },
+      {
+        "provider": "zed.dev",
+        "model": "claude-sonnet-5-5",
+        "enable_thinking": true,
+        "effort": "high"
+      }
+    ],
+    "model_parameters": []
+  },
+  "git": {
+    "date_format": "locale",
+    "auto_fetch": {
+      "enabled": true
+    }
+  },
+  "git_panel": {
+    "dock": "left"
+  },
+  "icon_theme": {
+    "mode": "system",
+    "light": "Bearded Icons",
+    "dark": "Bearded Icons"
+  },
+  "terminal": {
+    "line_height": {
+      "custom": 1.6
+    },
+    "scroll_multiplier": 3.0,
+    "detect_venv": "off"
+  },
+  "project_panel": {
+    "dock": "left",
+    "auto_fold_dirs": false
+  },
+  "outline_panel": {
+    "dock": "left"
+  },
+  "minimap": {
+    "show": "always"
+  },
+  "relative_line_numbers": "enabled",
+  "show_whitespaces": "all",
+  "soft_wrap": "editor_width",
+  "base_keymap": "VSCode",
+  "ui_font_size": 16,
+  "buffer_font_size": 15,
+  "theme": {
+    "mode": "system",
+    "light": "Ayu Light",
+    "dark": "Bearded Theme Black & Gold",
+  },
+}

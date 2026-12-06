@@ -1,0 +1,32 @@
+[
+  {
+    "context": "Workspace",
+    "bindings": {
+      "alt-up": "multi_workspace::PreviousThread",
+      "alt-down": "multi_workspace::NextThread",
+      "ctrl-~": "agent::NewThread"
+    }
+  },
+  {
+    "context": "Editor",
+    "bindings": {
+      "alt-up": "multi_workspace::PreviousThread",
+      "alt-down": "multi_workspace::NextThread"
+    }
+  },
+  {
+    "context": "Terminal",
+    "bindings": {
+      "shift-enter": [
+        "terminal::SendText",
+        "\u001b\r"
+      ]
+    }
+  },
+  {
+    "context": "Editor && mode == full",
+    "bindings": {
+      "ctrl-?": "markdown::OpenPreviewToTheSide"
+    }
+  }
+]
