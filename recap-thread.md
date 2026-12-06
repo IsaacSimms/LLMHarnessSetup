@@ -1,19 +1,15 @@
 ---
 name: recap-thread
 description: >
-  Produce a concise, structured Markdown recap of the conversation that just happened, then save it
-  under docs/recaps/ in the project. Use when the user wants a record of work that is finished or
-  winding down — phrases like "recap this", "summarize what we did", "write this up", "wrap up this
-  thread", "document this fix", "log this", "save a summary", or "capture what we just figured out".
-  Works for ANY kind of thread: break-fix, ideation, research, or planning. IMPORTANT boundary with
-  thread-handoff: use recap-thread when the work is DONE and the user wants a durable record
-  (backward-looking). Use thread-handoff when the user is CONTINUING the same work in a fresh session
-  (forward-looking). When "summary" is ambiguous: if the user is staying put and wants a keepsake,
-  choose recap-thread. After the recap is saved, merge durable architecture and project facts into
-  the project context file in the same run, without asking. Leave standing instruction files
-  unchanged unless the user explicitly asked to change standing rules. Name any contradiction with
-  those files in the closing note and leave that line in place. Close with a short note on what
-  the context file gained.
+  Produce a concise, structured Markdown recap of the conversation and save it under docs/recaps/.
+  Use when work is finished or winding down and the user wants a record — phrases like "recap this",
+  "summarize what we did", "write this up", "wrap up this thread", "document this fix", "log this",
+  "save a summary", or "capture what we just figured out". Works for any thread (break-fix, ideation,
+  research, planning). Boundary with thread-handoff: use recap-thread when work is DONE and the user
+  wants a backward-looking record (or an ambiguous "summary" as a keepsake); use thread-handoff when
+  continuing work in a fresh session. After saving, merge durable project facts into the project
+  context file in the same run without asking (leaving standing instruction files unchanged unless
+  explicitly asked).
 metadata:
   short-description: "Save a thread recap and merge durable facts into the project context file"
 ---
