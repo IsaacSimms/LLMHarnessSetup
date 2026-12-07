@@ -2,7 +2,7 @@
 
 Self-contained snapshot of Isaac's Zed editor setup for another **macOS** machine.
 
-**Workflow context:** Isaac uses Zed as the editor and leans primarily on CLI coding agents inside Zed's integrated terminal (rather than Zed's built-in Agent Panel). `settings.json`, `keymap.json`, and `extensions.txt` are the core editor setup. `AGENTS.md` and `skills/` are included as a complete Zed-adapted harness if Zed's native agent is ever used.
+**Workflow context:** Isaac uses Zed as the editor and relies on **external ACP agents** (such as local `agy acp` and `claude-acp`) and **CLI coding agents inside Zed's integrated terminal** rather than Zed's built-in hosted agents (to avoid Zed's API price markup). `settings.json`, `keymap.json`, and `extensions.txt` are the core editor setup. `AGENTS.md` and `skills/` are included only as a fallback Zed-adapted harness if Zed's native agent is ever used.
 
 *(For the primary CLI agent harness — Claude Code / `agy` global instructions, skills, and subagents — follow the repo root `README.md`, not the `skills/` folder here.)*
 
@@ -40,7 +40,35 @@ Self-contained snapshot of Isaac's Zed editor setup for another **macOS** machin
    cp -R "IDE setups/Zed/skills/"* ~/.agents/skills/
    ```
 
-4. **Install extensions from `extensions.txt`:**
+4. **Switch Antigravity ACP from Zed's registry server to local `agy acp`:**
+   `IDE setups/Zed/settings.json` ships with the registry `"antigravity-acp"` entry, which runs Zed's bundled server (`agy_acp_server.par` with separate `~/.gemini/antigravity-acp/` state) and does not match the local Antigravity CLI/App setup. Replace it with a custom server pointing to the machine's local `agy` binary so Zed shares `~/.gemini/config/` (skills, subagents, and global rules):
+
+   - Resolve the absolute binary path and verify ACP support (Zed does not always inherit the shell `PATH`, so use the full path, e.g. `/Users/<user>/.local/bin/agy`):
+     ```bash
+     which agy
+     agy acp --help
+     ```
+   - In `~/.config/zed/settings.json`, replace `"antigravity-acp"` under `"agent_servers"` with:
+     ```json
+     "Antigravity": {
+       "type": "custom",
+       "command": "<absolute-path-from-which-agy>",
+       "args": ["acp"],
+       "favorite_config_option_values": {
+         "model": [
+           "gemini-4-neon"
+         ]
+       }
+     }
+     ```
+   - **Keep `~/.gemini/config/` separate — do not symlink it to Zed's paths:**
+     - `agy`, `agy acp`, and the Antigravity desktop app all read global skills from `~/.gemini/config/skills/`, subagents from `~/.gemini/config/agents/`, and global rules from `~/.gemini/config/rules/*.md` (e.g. `~/.gemini/config/rules/claude.md`, which requires `trigger: always_on` YAML frontmatter).
+     - Do **not** overwrite or symlink `~/.gemini/config/skills/` to `~/.agents/skills/` (the Zed-adapted skills differ from the Antigravity ones that pair with `~/.gemini/config/agents/`).
+     - Do **not** symlink `~/.gemini/config/rules/*.md` directly to `~/.config/zed/AGENTS.md` (which lacks the `trigger: always_on` frontmatter).
+     - Do **not** create a `~/.gemini/antigravity-cli/skills` symlink (`agy` discovers global skills from `~/.gemini/config/skills/`, not `antigravity-cli/`).
+     - Ensure `~/.gemini/config/` is populated per the repo root `README.md`.
+
+5. **Install extensions from `extensions.txt`:**
    Zed installs extensions from its in-app registry (`Cmd+Shift+P` → `zed: extensions`), not a CLI flag. Tell the user to install every extension listed in `extensions.txt`:
    - `bearded-theme` (provides `Bearded Theme Black & Gold`)
    - `bearded-icons` (provides `Bearded Icons`)
@@ -49,10 +77,11 @@ Self-contained snapshot of Isaac's Zed editor setup for another **macOS** machin
 
    Without `bearded-theme` and `bearded-icons`, Zed falls back to its default theme/icons until those extensions are installed.
 
-5. **Verify:**
+6. **Verify:**
    - Confirm `~/.config/zed/settings.json`, `~/.config/zed/keymap.json`, and `~/.config/zed/AGENTS.md` exist and parse cleanly.
    - Confirm `~/.agents/skills/` contains all 12 skill folders, each with a `SKILL.md` (plus supporting `.md` files in `check-work/`, `research/`, `tdd/`, and `improve-codebase-architecture/`).
-   - Tell the user to restart Zed if `~/.agents/skills/` was newly created so Zed discovers the skills.
+   - Restart Zed, open the Agent Panel, click `+`, and select **Antigravity**. Start a fresh thread and ask what skills and global instructions it sees — it should report the skills in `~/.gemini/config/skills/` and the rules in `~/.gemini/config/rules/claude.md`.
+   - If the custom ACP agent fails to start, run `dev: open acp logs` from Zed's Command Palette to inspect `agy acp` output.
 
 ---
 
